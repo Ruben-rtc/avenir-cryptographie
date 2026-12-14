@@ -19,7 +19,7 @@ PUBLIC_MP4 = PUBLIC_ASSETS / "resume-cryptographie-1min.mp4"
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 FPS = 30
-WORKERS = 4
+WORKERS = 2
 
 
 def render_chunk(args):
