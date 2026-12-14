@@ -1,0 +1,10 @@
+node_modules/
+dist/
+video/audio_clips/
+video/cinema_chunks/
+video/master_audio.wav
+video/resume-cryptographie-1min.mp4
+docs/preview/
+*.log
+.DS_Store
+Thumbs.db

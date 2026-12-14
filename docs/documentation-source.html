@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Se préparer à l'avenir de la cryptographie — TP02 Certificats (CPNV)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 16mm 16mm 17mm 16mm;
+      @bottom-left {
+        content: "CPNV — Module A-32 : Authentification, certificats et SSO (TP02)";
+        font-family: "Segoe UI", sans-serif;
+        font-size: 9pt;
+        color: #5b6577;
+      }
+      @bottom-right {
+        content: "Arthur & Ruben  |  Page " counter(page) " / " counter(pages);
+        font-family: "Segoe UI", sans-serif;
+        font-size: 9pt;
+        color: #5b6577;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", -apple-system, sans-serif;
+      font-size: 12pt;
+      line-height: 1.42;
+      color: #151c28;
+      background: #ffffff;
+    }
+
+    /* Compact top header — NO cover page, NO table of contents */
+    .doc-header {
+      border-bottom: 2.5px solid #1d4ed8;
+      padding-bottom: 9px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .doc-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10pt;
+      color: #475569;
+      margin-bottom: 4px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .doc-meta-badge {
+      background: linear-gradient(90deg, #eff6ff, #f5f3ff);
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 9.5pt;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 2px 0 3px 0;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 18pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.18;
+    }
+
+    .doc-subtitle {
+      margin: 0;
+      font-size: 11pt;
+      color: #475569;
+    }
+
+    h2 {
+      font-family: "Segoe UI", sans-serif;
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin: 14px 0 6px 0;
+      padding-left: 9px;
+      border-left: 3.5px solid #3b82f6;
+      line-height: 1.25;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-family: "Segoe UI", sans-serif;
+      font-size: 12pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 9px 0 3px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 7px 0;
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    ul, ol {
+      margin: 4px 0 8px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 4px;
+      text-align: left;
+    }
+
+    strong {
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .callout {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin: 9px 0;
+      break-inside: avoid;
+    }
+
+    .callout-warn {
+      background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 100%);
+      border-color: #fed7aa;
+      border-left-color: #ea580c;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 3px;
+      font-size: 12pt;
+    }
+
+    .callout-warn .callout-title {
+      color: #9a3412;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 9px 0 11px 0;
+      font-size: 10.5pt;
+      line-height: 1.32;
+      break-inside: avoid;
+    }
+
+    th {
+      background: #1e3a8a;
+      color: #ffffff;
+      font-weight: 600;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid #1e3a8a;
+    }
+
+    td {
+      padding: 5.5px 8px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .tag-danger {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 9.5pt;
+    }
+
+    .tag-warn {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 9.5pt;
+    }
+
+    .tag-ok {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 9.5pt;
+    }
+
+    .timeline-box {
+      display: flex;
+      gap: 8px;
+      margin: 9px 0 10px 0;
+      break-inside: avoid;
+    }
+
+    .timeline-step {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+      border-top: 3.5px solid #2563eb;
+      border-radius: 6px;
+      padding: 7px 9px;
+      background: #f8fafc;
+      font-size: 10.5pt;
+      line-height: 1.32;
+    }
+
+    .timeline-step.step-2 { border-top-color: #7c3aed; }
+    .timeline-step.step-3 { border-top-color: #ea580c; }
+
+    .timeline-year {
+      font-weight: 700;
+      font-size: 11.5pt;
+      color: #0f172a;
+      margin-bottom: 3px;
+    }
+
+    .qcm-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%);
+      border: 1.5px solid #6366f1;
+      border-radius: 8px;
+      padding: 10px 13px;
+      margin-top: 11px;
+      break-inside: avoid;
+    }
+
+    .qcm-box h2 {
+      margin-top: 0;
+      border-left: none;
+      padding-left: 0;
+      color: #312e81;
+      font-size: 13pt;
+      margin-bottom: 6px;
+    }
+
+    .qcm-box ul {
+      margin-bottom: 0;
+    }
+
+    .qcm-box li {
+      margin-bottom: 3.5px;
+      font-size: 11.5pt;
+    }
+
+    .code-pill {
+      font-family: "Segoe UI", sans-serif;
+      font-weight: 600;
+      background: #eff6ff;
+      color: #1e40af;
+      padding: 0 4px;
+      border-radius: 3px;
+      font-size: 11pt;
+    }
+
+    .page-break-top {
+      page-break-before: always;
+      break-before: page;
+      margin-top: 0 !important;
+    }
+
+    .sources-line {
+      margin-top: 9px;
+      font-size: 9.5pt;
+      color: #475569;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- En-tête compact direct (sans page de garde, sans table des matières) -->
+  <div class="doc-header">
+    <div class="doc-meta-row">
+      <span>CPNV — Module A-32 : Authentification, certificats et SSO (TP02)</span>
+      <span class="doc-meta-badge">Sujet 8 · Arthur &amp; Ruben · 14.12.2026</span>
+    </div>
+    <h1>Se préparer à l’avenir de la cryptographie</h1>
+    <p class="doc-subtitle">Menace quantique, cryptographie post-quantique (PQC), évolution des certificats X.509 et crypto-agilité</p>
+  </div>
+
+  <h2>1. Pourquoi la cryptographie actuelle doit évoluer ?</h2>
+  <p>
+    Aujourd’hui, la confiance sur Internet repose sur la <strong>cryptographie à clé publique</strong> (asymétrique), utilisée dans les <strong>certificats numériques X.509</strong>, le protocole <strong>TLS/HTTPS</strong>, la signature électronique et l’authentification unique (<strong>SSO</strong>). Les algorithmes classiques comme <strong>RSA</strong>, <strong>ECDSA</strong> ou <strong>Diffie-Hellman (ECDH)</strong> sont sûrs car ils s’appuient sur des problèmes mathématiques (factorisation de très grands nombres, logarithme discret) qu’un ordinateur classique mettrait des millions d’années à résoudre.
+  </p>
+  <p>
+    L’arrivée progressive de l’<strong>ordinateur quantique</strong> change totalement la donne. En exploitant les propriétés de la physique quantique (qubits en superposition), un ordinateur quantique suffisamment puissant et tolérant aux erreurs — appelé <strong>CRQC</strong> (<em>Cryptographically Relevant Quantum Computer</em>) — pourra casser la quasi-totalité des algorithmes asymétriques actuels, rendant les certificats classiques falsifiables et les échanges chiffrés lisibles.
+  </p>
+
+  <h2>2. La menace quantique : deux algorithmes clés et un risque immédiat</h2>
+  <ul>
+    <li><strong>Algorithme de Shor (1994) — Menace critique sur l’asymétrique :</strong> il résout rapidement la factorisation et le logarithme discret. Conséquence directe : <strong>RSA, DSA, ECDSA et Diffie-Hellman deviennent totalement obsolètes</strong>. Un attaquant pourrait forger un certificat X.509 légitime, usurper l’identité d’un serveur ou déchiffrer une session TLS.</li>
+    <li><strong>Algorithme de Grover (1996) — Impact limité sur le symétrique et le hachage :</strong> il accélère la recherche par force brute (racine carrée du nombre d’essais), ce qui divise par deux la sécurité effective d’une clé symétrique. La parade est simple : <strong>doubler la taille des clés</strong> en passant d’AES-128 à <strong>AES-256</strong> et en privilégiant <strong>SHA-384 / SHA-512</strong>.</li>
+  </ul>
+
+  <div class="callout callout-warn">
+    <div class="callout-title">Danger déjà actif : « Collecter maintenant, déchiffrer demain » (HNDL)</div>
+    Même si le « Jour Q » (<em>Q-Day</em>, date d’apparition d’un CRQC) n’est pas encore atteint, l’attaque <strong>HNDL</strong> (<em>Harvest Now, Decrypt Later</em>) est déjà une réalité : des acteurs malveillants interceptent et stockent <strong>aujourd’hui</strong> des flux chiffrés (dossiers médicaux, données bancaires, secrets industriels) afin de les déchiffrer dès qu’un ordinateur quantique le permettra. Toute donnée devant rester secrète 10 à 20 ans doit être protégée dès maintenant.
+  </div>
+
+  <h2>3. La solution : la cryptographie post-quantique (PQC) et les standards NIST</h2>
+  <p>
+    La <strong>cryptographie post-quantique (PQC)</strong> désigne une nouvelle génération d’algorithmes mathématiques capables de résister aux attaques d’ordinateurs classiques <em>et</em> quantiques. Point fondamental : la PQC <strong>fonctionne sur nos ordinateurs, smartphones et serveurs actuels</strong>, sans matériel quantique. Elle s’appuie sur de nouvelles familles mathématiques, principalement les <strong>réseaux euclidiens</strong> (<em>lattices</em>), les fonctions de hachage et les codes correcteurs d’erreurs.
+  </p>
+  <p>
+    Après plusieurs années de compétition internationale, le <strong>NIST</strong> (institut américain de normalisation) a publié entre 2024 et 2026 les premiers standards officiels destinés à remplacer RSA et ECC :
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 19%;">Usage</th>
+        <th style="width: 21%;">Standard actuel</th>
+        <th style="width: 19%;">Impact quantique</th>
+        <th style="width: 41%;">Remplaçant PQC / Mesure recommandée</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Échange de clés</strong><br>(TLS, VPN)</td>
+        <td>RSA-KEM, DH, ECDH (X25519)</td>
+        <td><span class="tag-danger">Cassé (Shor)</span></td>
+        <td><strong>FIPS 203 : ML-KEM</strong> (ex-<em>CRYSTALS-Kyber</em>, réseaux) + alternative <strong>HQC</strong> (codes, sélectionné en 2025)</td>
+      </tr>
+      <tr>
+        <td><strong>Signatures &amp; Certificats</strong><br>(X.509, SSO)</td>
+        <td>RSA, DSA, ECDSA, Ed25519</td>
+        <td><span class="tag-danger">Cassé (Shor)</span></td>
+        <td><strong>FIPS 204 : ML-DSA</strong> (ex-<em>Dilithium</em>, réseaux) ; <strong>FIPS 205 : SLH-DSA</strong> (ex-<em>SPHINCS+</em>, hachage) ; <strong>FN-DSA</strong> (<em>Falcon</em>)</td>
+      </tr>
+      <tr>
+        <td><strong>Chiffrement symétrique</strong></td>
+        <td>AES-128 / AES-256</td>
+        <td><span class="tag-warn">Affaibli (Grover)</span></td>
+        <td><span class="tag-ok">Sûr en 256 bits</span> Passer systématiquement à <strong>AES-256</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Hachage</strong><br>(Empreintes)</td>
+        <td>SHA-256 / SHA-3</td>
+        <td><span class="tag-warn">Affaibli (Grover)</span></td>
+        <td><span class="tag-ok">Sûr</span> Privilégier <strong>SHA-384 / SHA-512</strong> ou <strong>SHA3-384/512</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>PQC vs QKD (à ne pas confondre) :</strong> contrairement à la PQC (solution logicielle déployable partout sur Internet), la <strong>QKD</strong> (<em>Quantum Key Distribution</em>) utilise des photons sur fibre optique dédiée. Elle est coûteuse, limitée en distance, et <strong>ne permet pas de signer des certificats ni d’authentifier un serveur</strong> : la PQC reste donc indispensable pour la PKI et le Web.
+  </p>
+
+  <h2>4. Impact direct sur les certificats X.509, TLS et la PKI</h2>
+  <p>
+    Migrer l’ensemble des certificats et des infrastructures à clés publiques (<strong>PKI</strong>) est un défi majeur qui entraîne trois évolutions concrètes :
+  </p>
+  <ul>
+    <li><strong>L’approche hybride (et certificats composites) :</strong> recommandée par l’<strong>ANSSI</strong> (France) et le <strong>BSI</strong> (Allemagne), elle associe un algorithme classique éprouvé et un algorithme post-quantique (par exemple <span class="code-pill">X25519MLKEM768</span> déjà déployé dans TLS 1.3 par Chrome et Cloudflare, ou des signatures composites ECDSA + ML-DSA). Si l’un des deux faiblit, l’autre garantit toujours la sécurité.</li>
+    <li><strong>Augmentation de la taille des clés et signatures :</strong> une signature ECDSA pèse environ 64 octets, contre plus de 2 400 octets pour ML-DSA. Les chaînes de certificats X.509 deviennent donc plus volumineuses, ce qui peut ralentir le <em>handshake</em> TLS, provoquer une fragmentation réseau ou bloquer d’anciens pare-feux. Les navigateurs et autorités de certification (CA) développent aussi des structures plus compactes (arbres de Merkle).</li>
+    <li><strong>Automatisation obligatoire (ACME / CLM) :</strong> avec des durées de validité de certificats de plus en plus courtes et des rotations complexes entre classique, hybride et PQC, la gestion manuelle n’est plus viable. L’automatisation complète du cycle de vie des certificats (protocole <strong>ACME</strong>) devient essentielle.</li>
+  </ul>
+
+  <h2 class="page-break-top">5. Se préparer concrètement : crypto-agilité et feuille de route</h2>
+  <p>
+    La clé d’une transition réussie est la <strong>crypto-agilité</strong> : c’est la capacité d’un système informatique (application, serveur web, PKI, HSM) à <strong>remplacer rapidement un algorithme ou un certificat par un autre sans devoir réécrire le code ni interrompre le service</strong>. Pour l’atteindre, une organisation doit suivre quatre étapes :
+  </p>
+  <ol>
+    <li><strong>Inventaire cryptographique (CBOM — <em>Cryptographic Bill of Materials</em>) :</strong> cartographier tous les certificats, clés, algorithmes TLS/VPN/SSO et équipements matériels (HSM, IoT).</li>
+    <li><strong>Priorisation des risques :</strong> protéger en priorité les données à longue durée de vie (exposées à HNDL) et les infrastructures critiques (autorités racines, SSO).</li>
+    <li><strong>Déploiement hybride et tests :</strong> activer TLS 1.3 hybride, tester des certificats PQC en environnement de préproduction et vérifier la compatibilité réseau.</li>
+    <li><strong>Migration complète et automatisation :</strong> remplacer les équipements obsolètes et généraliser le renouvellement automatique des certificats.</li>
+  </ol>
+
+  <div class="timeline-box">
+    <div class="timeline-step">
+      <div class="timeline-year">2024 – 2026 · Standardisation</div>
+      Publication des standards NIST (FIPS 203, 204, 205), sélection de HQC (2025), premiers échanges TLS hybrides dans les navigateurs et inventaires CBOM.
+    </div>
+    <div class="timeline-step step-2">
+      <div class="timeline-year">2030 · Dépréciation (NIST IR 8547)</div>
+      Dépréciation officielle de RSA, ECDSA et Diffie-Hellman ; migration prioritaire exigée pour les systèmes sensibles (NIST, ANSSI, BSI).
+    </div>
+    <div class="timeline-step step-3">
+      <div class="timeline-year">2035 · Interdiction totale</div>
+      Fin définitive et interdiction des algorithmes asymétriques classiques vulnérables au quantique dans les infrastructures officielles.
+    </div>
+  </div>
+
+  <div class="qcm-box">
+    <h2>Synthèse QCM — Les 7 points essentiels à retenir</h2>
+    <ul>
+      <li><strong>Shor vs Grover :</strong> <em>Shor</em> casse la cryptographie asymétrique (RSA, ECC, certificats X.509) ; <em>Grover</em> affaiblit seulement le symétrique et le hachage (solution : <strong>AES-256</strong> et <strong>SHA-384/512</strong>).</li>
+      <li><strong>HNDL (<em>Harvest Now, Decrypt Later</em>) :</strong> des données chiffrées sont déjà collectées aujourd’hui pour être déchiffrées quand l’ordinateur quantique sera prêt.</li>
+      <li><strong>PQC (Post-Quantum Cryptography) :</strong> nouveaux algorithmes mathématiques tournant sur nos machines <strong>classiques</strong> actuelles (différent de la <em>QKD</em> qui exige du matériel quantique).</li>
+      <li><strong>Standards NIST :</strong> <strong>ML-KEM</strong> (FIPS 203, échange de clés), <strong>ML-DSA</strong> (FIPS 204, signatures/certificats), <strong>SLH-DSA</strong> (FIPS 205, signatures par hachage) et <strong>HQC</strong> (secours KEM).</li>
+      <li><strong>Mode hybride :</strong> combiner un algorithme classique + un PQC (recommandé par l’ANSSI et le BSI) pour assurer la sécurité pendant la transition.</li>
+      <li><strong>Impact certificats :</strong> clés et signatures PQC plus volumineuses (attention aux <em>handshakes</em> TLS et pare-feux) et nécessité d’automatiser la gestion (<strong>ACME</strong>).</li>
+      <li><strong>Crypto-agilité &amp; dates :</strong> capacité à changer d’algorithme sans tout reconstruire ; échéances NIST IR 8547 : <strong>2030</strong> (dépréciation RSA/ECC) et <strong>2035</strong> (interdiction).</li>
+    </ul>
+  </div>
+
+  <div class="sources-line">
+    <strong>Sources principales :</strong> NIST (FIPS 203, 204, 205 &amp; NIST IR 8547, 2024–2026) · ANSSI (Avis sur la transition vers la cryptographie post-quantique) · BSI (TR-02102) · IETF (TLS 1.3 Hybrid Key Exchange &amp; X.509 PQC).
+  </div>
+
+</body>
+</html>
